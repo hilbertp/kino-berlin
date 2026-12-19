@@ -9,24 +9,28 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kino Berlin">
-<meta name="theme-color" content="#f7f6f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#131216" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f2f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#100f13" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header id="bar">
+<header id="top">
   <div id="head">
     <button id="back" class="icon" aria-label="Zurück" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1 id="title"></h1>
     <button id="reload" class="icon" aria-label="Programm aktualisieren"><svg viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 6M20 4v5h-5"/></svg></button>
   </div>
-  <div id="days" class="chips"></div>
-  <div id="quick" class="chips"></div>
-  <div id="searchbox"><input id="search" type="search" placeholder="Film suchen" aria-label="Film suchen" autocomplete="off" autocorrect="off" enterkeyhint="search"></div>
+  <div id="hero"></div>
 </header>
+<div id="searchbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="search" type="search" placeholder="Film suchen" aria-label="Film suchen" autocomplete="off" autocorrect="off" enterkeyhint="search"></div>
+<div id="bar">
+  <div id="days"></div>
+  <div id="quick" class="chips"></div>
+</div>
 <aside id="install" hidden>
   <p id="install-text"></p>
   <button id="install-go" class="text" hidden>Installieren</button>
@@ -38,11 +42,14 @@
   <a href="#cinemas"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Kinos</a>
 </nav>
 <form id="lock" hidden>
-  <h2>Kino Berlin</h2>
-  <label for="password">Passwort</label>
-  <input id="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" required>
-  <p id="lock-error" class="hot" role="alert"></p>
-  <button class="primary">Öffnen</button>
+  <div class="art" aria-hidden="true"><svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><path d="M8 40 110 -12V92Z" opacity=".45"/><path d="M8 40 110 12V68Z"/><circle cx="10" cy="40" r="7"/></svg></div>
+  <div class="fields">
+    <h2>Kino Berlin</h2>
+    <label for="password">Passwort</label>
+    <input id="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" required>
+    <p id="lock-error" role="alert"></p>
+    <button class="primary">Öffnen</button>
+  </div>
 </form>
 <dialog id="sheet" aria-labelledby="sheet-title">
   <div class="sheet-head"><h2 id="sheet-title">Filter</h2><button id="reset" class="text">Zurücksetzen</button></div>

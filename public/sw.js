@@ -1,6 +1,6 @@
 // Erst Netz, dann Kopie: online immer aktuell, offline startet die App trotzdem.
-const CACHE = 'kino-v4';
-const SHELL = ['./', 'style.css', 'app.js', 'logic.js', 'cinemas.js', 'config.js', 'crypto.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
+const CACHE = 'kino-v5';
+const SHELL = ['./', 'style.css', 'app.js', 'logic.js', 'cinemas.js', 'config.js', 'crypto.js', 'poster.js', 'fonts/archivo-latin-wdth-normal.woff2', 'fonts/archivo-latin-ext-wdth-normal.woff2', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((names) => Promise.all(names.filter((n) => n.startsWith('kino-') && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
