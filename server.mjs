@@ -19,6 +19,9 @@ const FILES = {
   '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
   '/icon-180.png': ['icon-180.png', 'image/png'],
+  '/icon-192.png': ['icon-192.png', 'image/png'],
+  '/icon-maskable-192.png': ['icon-maskable-192.png', 'image/png'],
+  '/icon-maskable-512.png': ['icon-maskable-512.png', 'image/png'],
   '/icon-512.png': ['icon-512.png', 'image/png'],
   '/programm.json': ['programm.json', 'application/json; charset=utf-8'],
 };

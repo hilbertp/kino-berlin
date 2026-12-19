@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="Kino Berlin">
 <meta name="theme-color" content="#f7f6f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131216" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -27,6 +27,11 @@
   <div id="quick" class="chips"></div>
   <div id="searchbox"><input id="search" type="search" placeholder="Film suchen" aria-label="Film suchen" autocomplete="off" autocorrect="off" enterkeyhint="search"></div>
 </header>
+<aside id="install" hidden>
+  <p id="install-text"></p>
+  <button id="install-go" class="text" hidden>Installieren</button>
+  <button id="install-no" class="icon" aria-label="Hinweis schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</aside>
 <main id="list"></main>
 <nav id="tabs">
   <a href="#films"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5v14M16 5v14M4 12h16"/></svg>Filme</a>

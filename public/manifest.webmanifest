@@ -1,5 +1,7 @@
 {
+  "id": "./",
   "name": "Kino Berlin",
+  "description": "Filme und Spielzeiten der 20 größten Berliner Kinos",
   "short_name": "Kino Berlin",
   "lang": "de",
   "start_url": "./",
@@ -8,7 +10,9 @@
   "background_color": "#f7f6f8",
   "theme_color": "#a3122a",
   "icons": [
-    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

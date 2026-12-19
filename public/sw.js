@@ -1,10 +1,14 @@
 // Erst Netz, dann Kopie: online immer aktuell, offline startet die App trotzdem.
-const CACHE = 'kino-v2';
-const SHELL = ['./', 'style.css', 'app.js', 'logic.js', 'cinemas.js', 'config.js', 'crypto.js', 'manifest.webmanifest', 'icon-180.png'];
+const CACHE = 'kino-v4';
+const SHELL = ['./', 'style.css', 'app.js', 'logic.js', 'cinemas.js', 'config.js', 'crypto.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) => e.waitUntil(
+  caches.keys().then((names) => Promise.all(names.filter((n) => n.startsWith('kino-') && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // Das Programm merkt sich die App selbst. Aus dem Cache sähe es frisch aus, und der Offline-Hinweis fehlte.
+  if (url.pathname.includes('/programm.')) return;
   e.respondWith(fetch(e.request).then((res) => {
     if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copy))); }
     return res;

@@ -141,6 +141,7 @@ function notices() {
 
 function render() {
   const current = location.hash.slice(1) || 'films';
+  renderInstall();
   const [page, id] = current.split('/');
   const nested = Boolean(id);
   const changed = route !== current;
@@ -270,6 +271,23 @@ async function load() {
   loading = false;
   render();
 }
+
+// Hinweis zum Installieren: Android meldet sich selbst, auf dem iPhone hilft nur eine Anleitung.
+const ua = navigator.userAgent;
+const isApple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+let installEvent = null;
+
+function renderInstall() {
+  const wanted = location.protocol === 'https:' || location.hostname === 'localhost';
+  $('install').hidden = !wanted || installed || !data || stored('install-hint') === 'no' || !(isApple || installEvent);
+  $('install-go').hidden = !installEvent;
+  $('install-text').textContent = installEvent ? 'Kino Berlin als App installieren?' : 'Als App nutzen: in Safari auf Teilen tippen, dann auf „Zum Home-Bildschirm“.';
+}
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; renderInstall(); });
+addEventListener('appinstalled', () => { installEvent = null; store('install-hint', 'no'); renderInstall(); });
+$('install-go').addEventListener('click', async () => { const e = installEvent; installEvent = null; await e?.prompt(); renderInstall(); });
+$('install-no').addEventListener('click', () => { store('install-hint', 'no'); renderInstall(); });
 
 addEventListener('hashchange', render);
 addEventListener('scroll', () => { if (route === (location.hash.slice(1) || 'films')) scrollPositions.set(route, scrollY); }, { passive: true });

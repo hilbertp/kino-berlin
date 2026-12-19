@@ -40,6 +40,9 @@ h1, h2 { font-size: 28px; line-height: 1.2; letter-spacing: -.015em; text-wrap: 
 #search { width: 100%; height: 46px; padding: 0 14px; font-size: 17px; border: 1px solid var(--edge); border-radius: 12px; background: transparent; appearance: none; -webkit-appearance: none; }
 #search::placeholder { color: var(--soft); opacity: 1; }
 
+#install { display: flex; align-items: center; gap: 4px; max-width: 680px; margin: 4px 20px 8px; padding: 6px 4px 6px 14px; border-radius: 12px; background: var(--fill); }
+#install p { flex: 1; padding: 6px 0; }
+
 #list { padding: 4px 20px calc(84px + env(safe-area-inset-bottom)); max-width: 720px; min-height: 70vh; }
 .row { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
 .row:active { opacity: .6; }
