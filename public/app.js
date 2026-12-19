@@ -351,4 +351,17 @@ else {
   load();
 }
 // Offline-Start braucht HTTPS; im WLAN per http gibt es keinen Service Worker.
-navigator.serviceWorker?.register('sw.js').catch(() => {});
+// Übernimmt eine neue Version, lädt die Seite einmal neu, damit nichts Altes stehen bleibt.
+if (navigator.serviceWorker) {
+  const hadVersion = Boolean(navigator.serviceWorker.controller);
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadVersion || reloading) return;
+    reloading = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) navigator.serviceWorker.getRegistration().then((r) => r?.update()).catch(() => {});
+  });
+}

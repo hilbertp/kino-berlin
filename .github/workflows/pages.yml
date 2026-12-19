@@ -21,7 +21,10 @@ jobs:
       - name: Letzten Stand holen, falls ein Kino ausfällt
         env: { KINO_PASSWORT: '${{ secrets.KINO_PASSWORT }}' }
         run: node publish.mjs restore "${{ steps.pages.outputs.base_url }}"
-      - run: node update.mjs
+      - name: Programm holen
+        # Reine Code-Änderungen gehen mit dem letzten Stand sofort online und belasten berlin.de nicht.
+        if: github.event_name != 'push' || hashFiles('public/programm.json') == ''
+        run: node update.mjs
       - name: Verschlüsseln
         env: { KINO_PASSWORT: '${{ secrets.KINO_PASSWORT }}' }
         run: node publish.mjs
