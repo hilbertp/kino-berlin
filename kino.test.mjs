@@ -21,7 +21,7 @@ test('liest Film, Zeiten und Fassung', () => {
 test('ausgefallene Kinos behalten ihre alten Termine', async () => {
   const first = await build(null, async () => PAGE, 1);
   assert.equal(first.showings.length, 60);
-  const second = await build(first, async (url) => { if (url.endsWith('/30209')) throw new Error('aus'); return PAGE; }, 2);
+  const second = await build(first, async (url) => { if (url.endsWith('/30209')) throw new Error('aus'); return PAGE; }, 13 * 3600_000);
   assert.deepEqual(second.failed, ['30209']);
   assert.equal(second.showings.length, 60);
   assert.equal(second.cinemas['30209'], 1);
