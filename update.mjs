@@ -7,23 +7,31 @@ import { parseCinema, parseFilm } from './parser.mjs';
 const BASE = 'https://www.berlin.de/kino/_bin';
 const FILE = new URL('./public/programm.json', import.meta.url);
 
-async function httpGet(url) {
-  // Die Nutzungsbedingungen von berlin.de verlangen, dass sich Programme zu erkennen geben.
-  const res = await fetch(url, { headers: { 'User-Agent': 'BerlinKinoApp/1.0 (Web; automated)' }, signal: AbortSignal.timeout(30_000) });
-  if (!res.ok) throw new Error(`HTTP ${res.status} für ${url}`);
-  return res.text();
-}
+const PAUSE_MS = 2000;
+const MAX_FACTS = 25; // neue Filmseiten je Durchlauf, der Rest folgt beim nächsten Mal
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let refused = false;
 
-/** Höchstens drei Anfragen gleichzeitig, um berlin.de zu schonen. */
-async function eachLimited(items, work) {
-  const queue = [...items];
-  await Promise.all(Array.from({ length: 3 }, async () => { while (queue.length) await work(queue.shift()); }));
+/** Eine Anfrage nach der anderen, mit Pause. Bei 429 so lange warten, wie der Server verlangt, und notfalls aufhören. */
+async function httpGet(url) {
+  for (let attempt = 0; ; attempt++) {
+    if (refused) throw new Error(`Übersprungen, berlin.de lehnt gerade ab: ${url}`);
+    await sleep(PAUSE_MS);
+    // Die Nutzungsbedingungen von berlin.de verlangen, dass sich Programme zu erkennen geben.
+    const res = await fetch(url, { headers: { 'User-Agent': 'BerlinKinoApp/1.0 (Web; automated)' }, signal: AbortSignal.timeout(30_000) });
+    if (res.ok) return res.text();
+    const wait = Number(res.headers.get('retry-after')) || 60;
+    if (res.status !== 429) throw new Error(`HTTP ${res.status} für ${url}`);
+    console.error(`HTTP 429, verlangte Wartezeit: ${res.headers.get('retry-after') ?? 'keine Angabe'}`);
+    if (attempt >= 2 || wait > 180) refused = true;
+    else await sleep(wait * 1000);
+  }
 }
 
 /** Fällt ein Kino aus, bleiben seine alten Termine erhalten und es steht in "failed". */
 export async function build(previous, get = httpGet, now = Date.now()) {
   const next = { cinemas: {}, failed: [], films: {}, showings: [] };
-  await eachLimited(CINEMAS, async ({ id }) => {
+  for (const { id } of CINEMAS) {
     try {
       const { films, showings } = parseCinema(await get(`${BASE}/kinodetail.php/${id}`), id);
       for (const [filmId, title] of Object.entries(films)) next.films[filmId] = { title, facts: previous?.films?.[filmId]?.facts ?? null };
@@ -37,17 +45,18 @@ export async function build(previous, get = httpGet, now = Date.now()) {
       next.showings.push(...old);
       if (previous?.cinemas?.[id]) next.cinemas[id] = previous.cinemas[id];
     }
-  });
+  }
   if (next.failed.length < CINEMAS.length) {
-    await eachLimited(Object.entries(next.films).filter(([, f]) => !f.facts), async ([id, film]) => {
+    for (const [id, film] of Object.entries(next.films).filter(([, f]) => !f.facts).slice(0, MAX_FACTS)) {
       try { film.facts = parseFilm(await get(`${BASE}/filmdetail.php/${id}/`)); } catch (error) { console.error(error.message); }
-    });
+    }
   }
   next.showings.sort((a, b) => a[2].localeCompare(b[2]));
   return next;
 }
 
 export async function update() {
+  refused = false;
   const previous = await readFile(FILE, 'utf8').then(JSON.parse).catch(() => null);
   const next = await build(previous);
   if (!next.showings.length) throw new Error('Kein Programm geladen, alte Datei bleibt unverändert');
