@@ -7,7 +7,8 @@ import { parseCinema, parseFilm } from './parser.mjs';
 const BASE = 'https://www.berlin.de/kino/_bin';
 const FILE = new URL('./public/programm.json', import.meta.url);
 
-const PAUSE_MS = 2000;
+const PAUSE_MS = 6000;
+let pause = PAUSE_MS;
 const MAX_FACTS = 25; // neue Filmseiten je Durchlauf, der Rest folgt beim nächsten Mal
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let refused = false;
@@ -16,13 +17,14 @@ let refused = false;
 async function httpGet(url) {
   for (let attempt = 0; ; attempt++) {
     if (refused) throw new Error(`Übersprungen, berlin.de lehnt gerade ab: ${url}`);
-    await sleep(PAUSE_MS);
+    await sleep(pause);
     // Die Nutzungsbedingungen von berlin.de verlangen, dass sich Programme zu erkennen geben.
     const res = await fetch(url, { headers: { 'User-Agent': 'BerlinKinoApp/1.0 (Web; automated)' }, signal: AbortSignal.timeout(30_000) });
     if (res.ok) return res.text();
     const wait = Number(res.headers.get('retry-after')) || 60;
     if (res.status !== 429) throw new Error(`HTTP ${res.status} für ${url}`);
     console.error(`HTTP 429, verlangte Wartezeit: ${res.headers.get('retry-after') ?? 'keine Angabe'}`);
+    pause = Math.min(pause * 2, 48_000);
     if (attempt >= 2 || wait > 180) refused = true;
     else await sleep(wait * 1000);
   }
@@ -57,6 +59,7 @@ export async function build(previous, get = httpGet, now = Date.now()) {
 
 export async function update() {
   refused = false;
+  pause = PAUSE_MS;
   const previous = await readFile(FILE, 'utf8').then(JSON.parse).catch(() => null);
   const next = await build(previous);
   if (!next.showings.length) throw new Error('Kein Programm geladen, alte Datei bleibt unverändert');
