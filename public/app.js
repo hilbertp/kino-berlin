@@ -1,7 +1,6 @@
 import { CINEMAS } from './cinemas.js';
 import { ENCRYPTED } from './config.js';
 import { decrypt, deriveKey } from './crypto.js';
-import { art, assignLooks, look } from './poster.js';
 import {
   CHAINS, DISTRICTS, LANGUAGES, SLOTS, applyFilter, berlinNow, cinemaMatches, dayLabel, emptyFilter, filterCount, groupBy, shortDate, titleMatches, toShowings,
 } from './logic.js';
@@ -44,16 +43,33 @@ const chip = (label, on, action) => el('button', { class: 'chip', 'aria-pressed'
 const title = (id) => data.films[id]?.title ?? '';
 const tag = (cinema) => cinema.chain === 'Cineplex' && el('span', { class: 'tag' }, 'Cineplex');
 
-const sizeClass = (t) => (t.length > 34 || /\S{17,}/.test(t) ? 'title long' : t.length > 17 || /\S{12,}/.test(t) ? 'title mid' : 'title');
-const thumb = (t) => el('div', { class: 'thumb', style: look(t).style }, art(t));
+const ICONS = {
+  pin: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+  speech: '<path d="M4 5h16v11H11l-5 4v-4H4z"/>',
+  film: '<path d="M4 5h16v14H4zM8 5v14M16 5v14M4 12h16"/>',
+  seat: '<path d="M7 12V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6M4 11v6h16v-6M7 17v3M17 17v3"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+  link: '<path d="M14 5h5v5M19 5l-8 8M10 6H5v13h13v-5"/>',
+  filter: '<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/>',
+};
+/** Nur Icons aus der festen Liste oben. */
+function icon(name) {
+  const t = document.createElement('template');
+  t.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+  return t.content;
+}
+const fact = (name, text, cls = '') => el('span', { class: `fact ${cls}` }, icon(name), el('span', {}, text));
+const facts = (...items) => el('p', { class: 'facts' }, items);
 const time = (s) => el('span', {}, s.time, s.version && el('small', {}, s.version));
 
 function setFilter(next) { filter = next; render(); }
 const toggleFilter = (group, item) => setFilter({ ...filter, [group]: toggle(filter[group], item) });
 
-function timesRow(href, name, detail, list, badge, picture) {
-  return el('a', { class: 'row', href }, picture, el('div', {},
-    p('name', name), badge, detail && p('soft', detail),
+function timesRow(href, name, detail, list, badge) {
+  return el('a', { class: 'row', href }, el('div', {},
+    p('name', name), badge, detail && facts(fact('pin', detail)),
     el('div', { class: 'times' }, list.map(time))));
 }
 const cinemaTimes = (list) => {
@@ -73,7 +89,6 @@ function filmList(today, dayShowings, all) {
       ? (filterCount(filter) ? 'Kein Film passt zu deiner Suche und deinem Filter.' : 'Kein Film passt zu deiner Suche. Es sind nur Tage mit veröffentlichtem Programm enthalten.')
       : (filterCount(filter) ? 'An diesem Tag passt kein Film zu deinem Filter.' : 'An diesem Tag läuft nichts mehr. Wähle einen anderen Tag.')));
   }
-  const wall = el('div', { class: 'wall' });
   for (const [id, list] of films) {
     const cinemas = [...groupBy(list, (s) => s.cinema).values()];
     let lines;
@@ -87,16 +102,11 @@ function filmList(today, dayShowings, all) {
       if (cinemas.length > MAX_CINEMAS) lines.push(p('soft hit', `und ${count(cinemas.length - MAX_CINEMAS, 'weiteres Kino', 'weitere Kinos')}`));
     } else {
       const versions = [...new Set(list.map((s) => s.version).filter(Boolean))].sort();
-      lines = [p('', `${count(cinemas.length, 'Kino', 'Kinos')}, ab ${list[0].time}`),
-        versions.length > 0 && p('soft', `${list.every((s) => s.version) ? 'Nur' : 'Auch'} als ${versions.join(', ')}`)];
+      lines = [facts(fact('pin', count(cinemas.length, 'Kino', 'Kinos')), fact('clock', `ab ${list[0].time}`),
+        versions.length > 0 && fact('speech', `${list.every((s) => s.version) ? 'nur ' : ''}${versions.join(', ')}`))];
     }
-    if (searching) out.push(el('a', { class: 'row', href: `#film/${id}` }, thumb(title(id)), el('div', {}, p('name', title(id)), lines)));
-    else {
-      wall.append(el('a', { class: wall.childElementCount ? 'film' : 'film lead', href: `#film/${id}` },
-        el('div', { class: 'poster', style: look(title(id)).style, 'data-film': id }, art(title(id)), el('span', { class: sizeClass(title(id)) }, title(id))), lines));
-    }
+    out.push(el('a', { class: searching ? 'row' : 'row big', href: `#film/${id}` }, el('div', {}, p('name', title(id)), lines)));
   }
-  if (wall.childElementCount) out.push(wall);
   return out;
 }
 
@@ -107,17 +117,12 @@ function cinemaList(dayShowings) {
     if (!cinemaMatches(filter, c) || (limits && !by.has(c.id))) return [];
     const films = new Set(by.get(c.id)?.map((s) => s.film)).size;
     return el('a', { class: 'row', href: `#cinema/${c.id}` }, el('span', { class: 'rank' }, String(i + 1)), el('div', {},
-      p('name', c.name), tag(c), p('soft', `${c.district}, ${count(c.screens, 'Saal', 'Säle')}, ${c.seats.toLocaleString('de-DE')} Plätze`),
-      p('', films ? count(films, 'Film', 'Filme') : 'Keine Vorstellungen mehr')));
+      p('name', c.name), tag(c), facts(fact('pin', c.district), fact('seat', `${c.seats.toLocaleString('de-DE')} Plätze, ${count(c.screens, 'Saal', 'Säle')}`),
+        fact('film', films ? count(films, 'Film', 'Filme') : 'Keine Vorstellungen mehr'))));
   });
   return [p('soft', 'Die größten Kinos der Stadt, sortiert nach Sitzplätzen.'), ...(rows.length ? rows : [p('msg', 'Kein Kino passt an diesem Tag zu deinem Filter.')])];
 }
 
-function filterIcon() {
-  const t = document.createElement('template');
-  t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg>';
-  return t.content;
-}
 const nothing = (label) => p('msg', filterCount(filter)
   ? `${label}: keine Vorstellungen für deinen Filter. Ändere den Filter oder den Tag.`
   : `${label}: keine weiteren Vorstellungen. Wähle oben einen anderen Tag.`);
@@ -137,21 +142,19 @@ function cinemaPage(id, label, dayShowings) {
   const c = cinemaById.get(id);
   if (!c) return [p('msg', 'Dieses Kino gibt es hier nicht.')];
   const films = [...groupBy(dayShowings.filter((s) => s.cinema === id), (s) => s.film)].sort((a, b) => title(a[0]).localeCompare(title(b[0]), 'de'));
-  return films.length ? films.map(([film, list]) => timesRow(`#film/${film}`, title(film), null, list, null, thumb(title(film)))) : [nothing(label)];
+  return films.length ? films.map(([film, list]) => timesRow(`#film/${film}`, title(film), null, list)) : [nothing(label)];
 }
 
-/** Der Kopf der Detailseiten: beim Film sein Plakat, beim Kino Name und Adresse. */
+/** Der Kopf der Detailseiten: Titel mit Angaben, beim Kino Name und Adresse. */
 function renderHero(page, id) {
   const film = page === 'film' && data ? data.films[id] : null;
   const c = page === 'cinema' ? cinemaById.get(id) : null;
-  $('top').className = film ? 'film' : '';
-  $('top').setAttribute('style', film ? look(film.title).style : '');
-  const link = (href, text) => el('a', { class: 'link', href, target: '_blank', rel: 'noopener' }, text);
-  const { facts } = film ?? {};
-  $('hero').replaceChildren(...(film ? [art(film.title), el('h2', { class: 'title' }, film.title),
-    facts?.line && p('', facts.line), facts?.director && p('', `Regie: ${facts.director}`), facts?.cast && p('', `Mit ${facts.cast}`),
-    link(`https://www.berlin.de/kino/_bin/filmdetail.php/${encodeURIComponent(id)}/`, 'Beschreibung auf berlin.de')]
-    : c ? [el('h2', {}, c.name), tag(c), p('soft', c.address), link(`https://maps.apple.com/?q=${encodeURIComponent(`${c.name}, ${c.address}`)}`, 'Auf Karte zeigen')]
+  const link = (href, name, text) => el('a', { class: 'link', href, target: '_blank', rel: 'noopener' }, icon(name), text);
+  const about = film?.facts;
+  $('hero').replaceChildren(...(film ? [el('h2', {}, film.title),
+    el('div', { class: 'about' }, about?.line && fact('info', about.line), about?.director && fact('film', `Regie: ${about.director}`), about?.cast && fact('user', `Mit ${about.cast}`)),
+    link(`https://www.berlin.de/kino/_bin/filmdetail.php/${encodeURIComponent(id)}/`, 'link', 'Beschreibung auf berlin.de')]
+    : c ? [el('h2', {}, c.name), tag(c), el('div', { class: 'about' }, fact('pin', c.address)), link(`https://maps.apple.com/?q=${encodeURIComponent(`${c.name}, ${c.address}`)}`, 'link', 'Auf Karte zeigen')]
       : page === 'film' && data ? [el('h2', {}, 'Film nicht mehr im Programm')] : []).filter(Boolean));
 }
 
@@ -166,35 +169,12 @@ function notices() {
 }
 
 function skeleton() {
-  return el('div', { class: 'wall', role: 'status', 'aria-label': 'Programm wird geladen' },
-    [0, 1, 2, 3, 4].map((i) => el('div', { class: i ? 'film' : 'film lead' }, el('div', { class: 'poster bone' }))));
+  return el('div', { role: 'status', 'aria-label': 'Programm wird geladen' },
+    [70, 50, 85, 60, 75].map((w) => el('div', { class: 'row big' }, el('div', {}, el('div', { class: 'bone', style: `width:${w}%` }), el('div', { class: 'bone small' })))));
 }
 
 const dayButton = (d, today, on) => el('button', { class: 'dayb', 'aria-pressed': on, 'aria-label': dayLabel(d, today), on: () => { pickedDay = d; render(); } },
   el('span', {}, d === today ? 'Heute' : shortDate(d).slice(0, 2)), el('b', {}, String(+d.slice(8))));
-
-/** Beim Öffnen wächst das Plakat zum Kopf der Filmseite und beim Zurückgehen wieder in die Liste. */
-async function navigate() {
-  const next = location.hash.slice(1) || 'films';
-  const film = [route, next].find((r) => r?.startsWith('film/'))?.slice(5);
-  if (!document.startViewTransition || !film || matchMedia('(prefers-reduced-motion: reduce)').matches) return render();
-  const mark = (name) => {
-    const inView = (n) => { const r = n.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-    const node = $('top').classList.contains('film') ? $('top') : [...document.querySelectorAll('.poster')].find((n) => n.dataset.film === film);
-    if (node && inView(node)) node.style.viewTransitionName = name;
-    return node;
-  };
-  const before = mark('poster');
-  let after;
-  const transition = document.startViewTransition(() => {
-    before?.style.removeProperty('view-transition-name');
-    render();
-    after = mark('poster');
-  });
-  transition.ready.catch(() => {});
-  await transition.finished.catch(() => {});
-  after?.style.removeProperty('view-transition-name');
-}
 
 function render() {
   const current = location.hash.slice(1) || 'films';
@@ -234,7 +214,7 @@ function render() {
   $('days').replaceChildren(...days.map((d) => dayButton(d, today, d === day)));
   const n = filterCount(filter);
   $('quick').replaceChildren(
-    el('button', { class: n ? 'chip on' : 'chip', 'aria-haspopup': 'dialog', on: () => $('sheet').showModal() }, filterIcon(), n ? `Filter (${n})` : 'Filter'),
+    el('button', { class: n ? 'chip on' : 'chip', 'aria-haspopup': 'dialog', on: () => $('sheet').showModal() }, icon('filter'), n ? `Filter (${n})` : 'Filter'),
     chip('Cineplex', filter.chains.includes('Cineplex'), () => toggleFilter('chains', 'Cineplex')),
     ...['OV', 'OmU'].map((l) => chip(l, filter.languages.includes(l), () => toggleFilter('languages', l))),
     ...(n ? [el('button', { class: 'text', on: () => setFilter(emptyFilter()) }, 'Zurücksetzen')] : []));
@@ -267,7 +247,6 @@ function renderSheet(films, n) {
 function use(next) {
   data = next;
   showings = toShowings(next);
-  assignLooks(next);
 }
 
 class WrongPassword extends Error {}
@@ -349,7 +328,7 @@ addEventListener('appinstalled', () => { installEvent = null; store('install-hin
 $('install-go').addEventListener('click', async () => { const e = installEvent; installEvent = null; await e?.prompt(); renderInstall(); });
 $('install-no').addEventListener('click', () => { store('install-hint', 'no'); renderInstall(); });
 
-addEventListener('hashchange', navigate);
+addEventListener('hashchange', render);
 addEventListener('scroll', () => { if (route === (location.hash.slice(1) || 'films')) scrollPositions.set(route, scrollY); }, { passive: true });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;

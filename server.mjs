@@ -15,7 +15,6 @@ const FILES = {
   '/config.js': ['config.js', 'text/javascript; charset=utf-8'],
   '/crypto.js': ['crypto.js', 'text/javascript; charset=utf-8'],
   '/programm.enc.json': ['programm.enc.json', 'application/json; charset=utf-8'],
-  '/poster.js': ['poster.js', 'text/javascript; charset=utf-8'],
   '/fonts/archivo-latin-wdth-normal.woff2': ['fonts/archivo-latin-wdth-normal.woff2', 'font/woff2'],
   '/fonts/archivo-latin-ext-wdth-normal.woff2': ['fonts/archivo-latin-ext-wdth-normal.woff2', 'font/woff2'],
   '/cinemas.js': ['cinemas.js', 'text/javascript; charset=utf-8'],
