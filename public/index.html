@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kino Berlin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Filme und Spielzeiten der 20 größten Berliner Kinos">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kino Berlin">
+<meta name="theme-color" content="#f7f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131216" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="bar">
+  <div id="head">
+    <button id="back" class="icon" aria-label="Zurück" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1 id="title"></h1>
+    <button id="reload" class="icon" aria-label="Programm aktualisieren"><svg viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 6M20 4v5h-5"/></svg></button>
+  </div>
+  <div id="days" class="chips"></div>
+  <div id="quick" class="chips"></div>
+  <div id="searchbox"><input id="search" type="search" placeholder="Film suchen" aria-label="Film suchen" autocomplete="off" autocorrect="off" enterkeyhint="search"></div>
+</header>
+<main id="list"></main>
+<nav id="tabs">
+  <a href="#films"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5v14M16 5v14M4 12h16"/></svg>Filme</a>
+  <a href="#cinemas"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Kinos</a>
+</nav>
+<form id="lock" hidden>
+  <h2>Kino Berlin</h2>
+  <label for="password">Passwort</label>
+  <input id="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" required>
+  <p id="lock-error" class="hot" role="alert"></p>
+  <button class="primary">Öffnen</button>
+</form>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head"><h2 id="sheet-title">Filter</h2><button id="reset" class="text">Zurücksetzen</button></div>
+  <div id="groups"></div>
+  <button id="done" class="primary"></button>
+</dialog>
+<noscript>Bitte JavaScript einschalten.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

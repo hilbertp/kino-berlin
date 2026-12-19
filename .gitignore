@@ -1,0 +1,4 @@
+node_modules/
+public/programm.json
+public/programm.json.tmp
+dist/

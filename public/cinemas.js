@@ -1,0 +1,23 @@
+// Die 20 größten geöffneten Berliner Kinos nach Sitzplätzen (Kinostatistik 2025, kinokompendium.de).
+export const CINEMAS = [
+  {"id": "30209", "name": "Cineplex Neukölln Arcaden", "district": "Neukölln", "address": "Karl-Marx-Str. 66, 12043 Berlin", "screens": 9, "seats": 2553, "chain": "Cineplex"},
+  {"id": "32139", "name": "CineStar Cubix am Alexanderplatz", "district": "Mitte", "address": "Rathausstr. 1, 10178 Berlin", "screens": 9, "seats": 2207, "chain": "CineStar"},
+  {"id": "30181", "name": "CineStar Tegel", "district": "Reinickendorf", "address": "Am Borsigturm 2, 13507 Berlin", "screens": 9, "seats": 2144, "chain": "CineStar"},
+  {"id": "30174", "name": "CineMotion Hohenschönhausen", "district": "Hohenschönhausen", "address": "Wartenberger Str. 174, 13051 Berlin", "screens": 9, "seats": 2046, "chain": "Andere Kinos"},
+  {"id": "30238", "name": "UCI Luxe Gropius Passagen", "district": "Neukölln", "address": "Johannisthaler Chaussee 295, 12351 Berlin", "screens": 6, "seats": 1705, "chain": "UCI"},
+  {"id": "30241", "name": "Zoo Palast", "district": "Charlottenburg", "address": "Hardenbergstr. 29a, 10623 Berlin", "screens": 7, "seats": 1675, "chain": "Andere Kinos"},
+  {"id": "37112", "name": "UCI Luxe East Side Gallery", "district": "Friedrichshain", "address": "Mildred-Harnack-Str. 13, 10243 Berlin", "screens": 14, "seats": 1662, "chain": "UCI"},
+  {"id": "30239", "name": "UCI Kinowelt am Eastgate", "district": "Marzahn", "address": "Märkische Allee 176-178, 12681 Berlin", "screens": 8, "seats": 1648, "chain": "UCI"},
+  {"id": "30245", "name": "Kino in der KulturBrauerei", "district": "Prenzlauer Berg", "address": "Schönhauser Allee 36, 10435 Berlin", "screens": 8, "seats": 1565, "chain": "CineStar"},
+  {"id": "30177", "name": "CineStar Hellersdorf", "district": "Hellersdorf", "address": "Stendaler Str. 25, 12627 Berlin", "screens": 7, "seats": 1468, "chain": "CineStar"},
+  {"id": "30176", "name": "CinemaxX Potsdamer Platz", "district": "Tiergarten", "address": "Potsdamer Str. 5, 10785 Berlin", "screens": 19, "seats": 1411, "chain": "Andere Kinos"},
+  {"id": "34187", "name": "Cineplex Alhambra", "district": "Wedding", "address": "Seestr. 94, 13353 Berlin", "screens": 8, "seats": 1239, "chain": "Cineplex"},
+  {"id": "30236", "name": "Cineplex Titania", "district": "Steglitz", "address": "Gutsmuthsstr. 27-28, 12163 Berlin", "screens": 7, "seats": 1223, "chain": "Cineplex"},
+  {"id": "30215", "name": "Cineplex Spandau", "district": "Spandau", "address": "Havelstr. 20, 13597 Berlin", "screens": 5, "seats": 1004, "chain": "Cineplex"},
+  {"id": "30195", "name": "Filmtheater am Friedrichshain", "district": "Prenzlauer Berg", "address": "Bötzowstr. 1-5, 10407 Berlin", "screens": 5, "seats": 848, "chain": "Andere Kinos"},
+  {"id": "30175", "name": "Colosseum Filmtheater", "district": "Prenzlauer Berg", "address": "Schönhauser Allee 123, 10437 Berlin", "screens": 3, "seats": 826, "chain": "Andere Kinos"},
+  {"id": "34313", "name": "Kino Spreehöfe", "district": "Köpenick", "address": "Wilhelminenhofstr. 89a, 12459 Berlin", "screens": 5, "seats": 810, "chain": "Andere Kinos"},
+  {"id": "30157", "name": "Astra-Filmpalast", "district": "Treptow", "address": "Sterndamm 69, 12487 Berlin", "screens": 5, "seats": 786, "chain": "Andere Kinos"},
+  {"id": "30184", "name": "Delphi Filmpalast", "district": "Charlottenburg", "address": "Kantstr. 12a, 10623 Berlin", "screens": 1, "seats": 784, "chain": "Andere Kinos"},
+  {"id": "30203", "name": "Hackesche Höfe Kino", "district": "Mitte", "address": "Rosenthaler Str. 40/41, 10178 Berlin", "screens": 5, "seats": 617, "chain": "Andere Kinos"},
+];
